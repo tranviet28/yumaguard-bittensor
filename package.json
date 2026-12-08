@@ -1,0 +1,16 @@
+{
+  "name": "yumaguard-bittensor",
+  "version": "1.0.0",
+  "description": "YumaGuard — Bittensor Subnet Incentive Simulator, Commit-Reveal v3 Weight-Copying & Collusion Auditor, and Dynamic TAO (dTAO) Stress-Test Workbench",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "yumaguard": "./src/cli.mjs"
+  },
+  "scripts": {
+    "test": "node --test tests/yumaEngine.test.mjs",
+    "audit": "node src/cli.mjs audit --preset sn1-weight-copy",
+    "simulate": "node src/cli.mjs simulate --preset sn1-weight-copy --tempos 20",
+    "rpc": "node src/cli.mjs rpc --network finney"
+  }
+}

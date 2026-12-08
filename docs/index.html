@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YumaGuard · Bittensor Subnet Incentive &amp; Commit-Reveal v3 Forensics Workbench</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="tau-badge">τ</span>
+        <div>
+          <h1>YumaGuard <span class="tag">v1.0 · Finney &amp; Testnet</span></h1>
+          <p class="subtitle">Bittensor Yuma Consensus Simulator · Commit-Reveal v3 Weight-Copy &amp; Cabal Auditor · dTAO Pool Stress-Tester</p>
+        </div>
+      </div>
+      <div class="rpc-bar">
+        <select id="networkSelect" aria-label="Bittensor Network">
+          <option value="finney">Finney Mainnet (Live RPC)</option>
+          <option value="testnet">Finney Testnet (Live RPC)</option>
+          <option value="lite">Opentensor Lite Archive</option>
+        </select>
+        <button id="refreshRpcBtn" class="btn-secondary">Ping Subtensor</button>
+        <div id="rpcBadge" class="rpc-pill">Connecting to Subtensor…</div>
+      </div>
+    </header>
+
+    <section class="controls-card">
+      <div class="control-group wide">
+        <label for="presetSelect">Subnet Metagraph Scenario</label>
+        <select id="presetSelect">
+          <option value="sn1-weight-copy">SN1 · Apex Prompting (Weight-Copying + Cabal + Sybil Attack)</option>
+          <option value="sn8-cabal-ring">SN8 · Quant Signal Forecasting (2-Validator Cabal Attempt)</option>
+          <option value="sn64-clean-compute">SN64 · Verifiable GPU Compute (Hardened Commit-Reveal v3 Baseline)</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="kappaRange">Consensus Clipping κ: <strong id="kappaVal">0.50</strong></label>
+        <input id="kappaRange" type="range" min="0.35" max="0.70" step="0.05" value="0.50" />
+      </div>
+      <div class="control-group">
+        <label for="sellRange">dTAO Miner Sell Pressure: <strong id="sellVal">52%</strong></label>
+        <input id="sellRange" type="range" min="0.15" max="0.90" step="0.01" value="0.52" />
+      </div>
+      <div class="control-group">
+        <label for="inflowRange">Daily Staker TAO Inflow: <strong id="inflowVal">62 τ</strong></label>
+        <input id="inflowRange" type="range" min="10" max="150" step="2" value="62" />
+      </div>
+      <div class="control-actions">
+        <button id="exportJsonBtn" class="btn-primary">Export Audit JSON</button>
+      </div>
+    </section>
+
+    <section class="kpi-grid">
+      <article class="kpi-card">
+        <span class="kpi-label">Subnet Incentive Security Score</span>
+        <div id="kpiScore" class="kpi-value">--</div>
+        <span id="kpiScoreHint" class="kpi-foot">4-vector adversarial scan</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Free-Rider Dividend Leakage</span>
+        <div id="kpiLeak" class="kpi-value">--</div>
+        <span id="kpiSlashHint" class="kpi-foot">Commit-Reveal v3 impact</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Honest Validator τ Recovered (20 Tempos)</span>
+        <div id="kpiSaved" class="kpi-value">--</div>
+        <span id="kpiSavedHint" class="kpi-foot">Liquid Alpha + Canary gate</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">30-Day dTAO Alpha Spot Drift</span>
+        <div id="kpiDtao" class="kpi-value">--</div>
+        <span id="kpiDtaoHint" class="kpi-foot">Constant-product pool AMM</span>
+      </article>
+    </section>
+
+    <section class="charts-grid">
+      <article class="panel">
+        <div class="panel-head">
+          <h2>20-Tempo Counterfactual: Free-Rider Siphoned τ (Legacy vs Hardened)</h2>
+          <div class="legend">
+            <span class="dot red"></span> Legacy Yuma (Open Weights)
+            <span class="dot cyan"></span> Commit-Reveal v3 + Liquid Alpha + Canary
+          </div>
+        </div>
+        <div id="simChartWrap" class="svg-wrap"></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <h2>30-Day Dynamic TAO (dTAO) Alpha-Pool Price &amp; Sell-Pressure Stress</h2>
+          <div class="legend">
+            <span class="dot emerald"></span> Alpha Spot Price (τ / α)
+          </div>
+        </div>
+        <div id="dtaoChartWrap" class="svg-wrap"></div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Adversarial Incentive Audit Findings &amp; Recommended Subnet Hyperparameters</h2>
+        <span id="recParamsBadge" class="code-pill"></span>
+      </div>
+      <div id="findingsList" class="findings-list"></div>
+    </section>
+
+    <section class="tables-grid">
+      <article class="panel">
+        <h2>Validator Metagraph (Stake, vTrust, Canary &amp; Dividends)</h2>
+        <div class="table-scroll">
+          <table id="validatorsTable">
+            <thead>
+              <tr>
+                <th>UID</th>
+                <th>Validator</th>
+                <th>Stake (τ)</th>
+                <th>Canary</th>
+                <th>vTrust</th>
+                <th>Dividends %</th>
+                <th>τ / Tempo</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h2>Miner Metagraph (κ-Threshold, Trust &amp; Incentive Emissions)</h2>
+        <div class="table-scroll">
+          <table id="minersTable">
+            <thead>
+              <tr>
+                <th>UID</th>
+                <th>Miner</th>
+                <th>κ-Clip C_j</th>
+                <th>Trust</th>
+                <th>Incentive %</th>
+                <th>τ / Tempo</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </div>
+
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>
